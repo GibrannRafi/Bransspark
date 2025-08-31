@@ -1,6 +1,6 @@
-train: /content/drive/MyDrive/dataset/to/train/images
-val: /content/drive/MyDrive/dataset/to/val/images
-test: /content/drive/MyDrive/dataset/to/test/images
+train: /content/drive/MyDrive/dataset_pi_2025/car/train/images
+val: /content/drive/MyDrive/dataset_pi_2025/car/valid/images
+test: /content/drive/MyDrive/dataset_pi_2025/car/test/images
 
 nc: 1
-names:["car"]
+names: ["car"]

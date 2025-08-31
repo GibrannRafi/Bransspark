@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Parking System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 10px;
+        color: #333;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 15px;
+        color: white;
+      }
+
+      h1 {
+        font-size: 42px;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .subtitle {
+        font-size: 18px;
+        opacity: 0.9;
+      }
+
+      .main-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .video-section {
+        background: white;
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .video-container {
+        position: relative;
+        margin-bottom: 20px;
+      }
+
+      .video-feed {
+        width: 100%;
+        height: 400px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border: 3px solid #f0f0f0;
+      }
+
+      .area-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        justify-content: center;
+      }
+
+      .area-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 20px;
+        background: rgba(102, 126, 234, 0.2);
+        color: #667eea;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid #667eea;
+      }
+
+      .area-btn.active {
+        background: #667eea;
+        color: white;
+      }
+
+      .parking-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .parking-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .info-container {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 5px;
+      }
+
+      .info-item {
+        text-align: center;
+      }
+
+      .info-label {
+        font-size: 14px;
+        color: #7f8c8d;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .count {
+        font-size: 36px;
+        font-weight: bold;
+        margin: 10px 0;
+      }
+
+      .available {
+        color: #27ae60;
+      }
+
+      .occupied {
+        color: #e74c3c;
+      }
+
+      .capacity {
+        text-align: center;
+        font-size: 16px;
+        color: #7f8c8d;
+        margin-bottom: 20px;
+      }
+
+      .progress-bar {
+        height: 12px;
+        background: linear-gradient(90deg, #ecf0f1, #bdc3c7);
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .progress {
+        height: 100%;
+        border-radius: 6px;
+        transition: all 0.5s ease;
+        background: linear-gradient(90deg, #27ae60, #2ecc71);
+      }
+
+      .status-indicator {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #27ae60;
+        animation: pulse 2s infinite;
+      }
+
+      .status-indicator.offline {
+        background: #e74c3c;
+        animation: none;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .last-updated {
+        text-align: center;
+        margin-top: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 14px;
+        background: rgba(0, 0, 0, 0.1);
+        padding: 10px 20px;
+        border-radius: 25px;
+        backdrop-filter: blur(10px);
+      }
+
+      .video-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .connection-status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #7f8c8d;
+      }
+
+      .summary-card {
+        background: white;
+        color: black;
+      }
+
+      .summary-stats {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+      }
+
+      .summary-item h3 {
+        font-size: 28px;
+        margin-bottom: 5px;
+      }
+
+      .summary-item p {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      @media (max-width: 1024px) {
+        .main-container {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 32px;
+        }
+
+        .card {
+          padding: 10px;
+        }
+
+        .count {
+          font-size: 28px;
+        }
+
+        .area-selector {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .area-btn {
+          width: 100%;
+          max-width: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>BRANNSPARK</h1>
+      <p>Sistem Deteksi Mobil Real-time Berbasis Kamera dan YOLOv8</p>
+    </div>
+
+    <div class="main-container">
+      <!-- Video Feed Section -->
+      <div class="video-section">
+        <div class="video-title">📹 Live Camera Feed with Detection</div>
+
+        <div class="video-container" style="margin-bottom: 30px">
+          <div class="video-title">🅿️ Parkiran 1A</div>
+          <div id="deteksi"></div>
+          <div class="status-indicator" id="a1-camera-status"></div>
+          <img
+            id="video-feed-a1"
+            class="video-feed"
+            src=""
+            alt="Loading camera Parkiran 1A..."
+          />
+        </div>
+
+        <!-- Area A2 Feed -->
+        <div class="video-container">
+          <div class="video-title">🅿️ Parkiran 2B</div>
+          <div class="status-indicator" id="a2-camera-status"></div>
+          <img
+            id="video-feed-a2"
+            class="video-feed"
+            src=""
+            alt="Loading camera Parkiran 2B..."
+          />
+        </div>
+      </div>
+
+      <!-- Parking Info Section -->
+      <div class="parking-section">
+        <div class="card summary-card">
+          <div class="parking-name">📊 Total Parking Summary</div>
+          <div class="summary-stats">
+            <div class="summary-item">
+              <h3 id="total-available">-</h3>
+              <p>Available Slots</p>
+            </div>
+            <div class="summary-item">
+              <h3 id="total-occupied">-</h3>
+              <p>Occupied Slots</p>
+            </div>
+            <div class="summary-item">
+              <h3 id="total-capacity">8</h3>
+              <p>Total Capacity</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="status-indicator" id="a1-status"></div>
+          <div class="parking-name">🅿️ Parkiran 1A</div>
+          <div class="info-container">
+            <div class="info-item">
+              <div class="info-label">Available</div>
+              <div id="a1-available" class="count available">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Occupied</div>
+              <div id="a1-occupied" class="count occupied">-</div>
+            </div>
+          </div>
+          <div class="capacity">
+            Total capacity: <span id="a1-capacity">8</span> slots
+          </div>
+          <div class="progress-bar">
+            <div id="a1-progress" class="progress" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Parkiran 2B -->
+        <div class="card">
+          <div class="status-indicator" id="a2-status"></div>
+          <div class="parking-name">🅿️ Parkiran 2B</div>
+          <div class="info-container">
+            <div class="info-item">
+              <div class="info-label">Available</div>
+              <div id="a2-available" class="count available">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Occupied</div>
+              <div id="a2-occupied" class="count occupied">-</div>
+            </div>
+          </div>
+          <div class="capacity">
+            Total capacity: <span id="a2-capacity">8</span> slots
+          </div>
+          <div class="progress-bar">
+            <div id="a2-progress" class="progress" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="last-updated">
+      🥒 Last updated: <span id="timestamp">-</span>
+    </div>
+    <script>
+      const SERVER_BASE_URL = "http://192.168.18.146:5000";
+      const MAX_SLOT = 8;
+      const TOTAL_CAPACITY = 16;
+
+      function updateFeed(area) {
+        const feed = document.getElementById(`video-feed-${area}`);
+        feed.src = `${SERVER_BASE_URL}/${area}/video_feed?${new Date().getTime()}`;
+      }
+
+      function updateConnectionStatus(area, isConnected) {
+        const status = document.getElementById(`${area}-camera-status`);
+        status.classList.toggle("offline", !isConnected);
+      }
+
+      function checkCamera(area) {
+        const img = new Image();
+        img.onload = () => updateConnectionStatus(area, true);
+        img.onerror = () => updateConnectionStatus(area, false);
+        img.src = `${SERVER_BASE_URL}/${area}/video_feed?${new Date().getTime()}`;
+      }
+
+      function updateProgressBar(id, occupied, max) {
+        const bar = document.getElementById(id);
+        const percent = (occupied / max) * 100;
+        bar.style.width = `${percent}%`;
+        if (percent > 75) {
+          bar.style.background = "linear-gradient(90deg, #e74c3c, #c0392b)";
+        } else if (percent > 50) {
+          bar.style.background = "linear-gradient(90deg, #f39c12, #e67e22)";
+        } else {
+          bar.style.background = "linear-gradient(90deg, #27ae60, #2ecc71)";
+        }
+      }
+
+      function updateStatus(id, online) {
+        const el = document.getElementById(id);
+        el.classList.toggle("offline", !online);
+      }
+
+      async function getData() {
+        try {
+          const res = await fetch(`${SERVER_BASE_URL}/combined/get_detections`);
+          const data = await res.json();
+
+          const a1 = data.area_a1 || { car_count: 0, connection_status: false };
+          const a2 = data.area_a2 || { car_count: 0, connection_status: false };
+
+          const a1Avail = Math.max(0, MAX_SLOT - a1.car_count);
+          const a2Avail = Math.max(0, MAX_SLOT - a2.car_count);
+
+          document.getElementById("a1-available").textContent = a1Avail;
+          document.getElementById("a1-occupied").textContent = a1.car_count;
+          document.getElementById("a2-available").textContent = a2Avail;
+          document.getElementById("a2-occupied").textContent = a2.car_count;
+
+          updateProgressBar("a1-progress", a1.car_count, MAX_SLOT);
+          updateProgressBar("a2-progress", a2.car_count, MAX_SLOT);
+
+          updateStatus("a1-status", a1.connection_status);
+          updateStatus("a2-status", a2.connection_status);
+
+          const totalOccupied = a1.car_count + a2.car_count;
+          const totalAvailable = TOTAL_CAPACITY - totalOccupied;
+
+          document.getElementById("total-available").textContent =
+            totalAvailable;
+          document.getElementById("total-occupied").textContent = totalOccupied;
+
+          document.getElementById("timestamp").textContent =
+            new Date().toLocaleTimeString();
+        } catch (err) {
+          console.error("Error fetching data", err);
+        }
+      }
+
+      function init() {
+        ["a1", "a2"].forEach((area) => {
+          updateFeed(area);
+          checkCamera(area);
+        });
+
+        getData();
+        setInterval(getData, 2000);
+        setInterval(() => {
+          checkCamera("a1");
+          checkCamera("a2");
+        }, 5000);
+      }
+
+      window.addEventListener("load", init);
+
+      setInterval(() => {
+        fetch(`${SERVER_BASE_URL}/a1/get_detections`)
+          .then((res) => res.json())
+          .then((data) => {
+            const cars = data.cars;
+            const deteksiDiv = document.getElementById("deteksi");
+            deteksiDiv.innerHTML = cars
+              .map(
+                (car, i) =>
+                  `Mobil ${i + 1}: Confidence = ${(
+                    car.confidence * 100
+                  ).toFixed(2)}%`
+              )
+              .join("<br>");
+          })
+          .catch((err) => {
+            console.error("Error fetching detection data:", err);
+          });
+      }, 1000);
+    </script>
+  </body>
+</html>
